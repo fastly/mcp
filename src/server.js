@@ -4,7 +4,6 @@ import { AdmissionError } from "./admission.js";
 import { INLINE_RESULT_BYTES } from "./limits.js";
 import { MarkerError, SecretShield, shieldJson, WITHHELD } from "./secrets.js";
 import { utf8Length } from "./text.js";
-import { execute } from "./tools/execute.js";
 import { inspect } from "./tools/inspect.js";
 import { search } from "./tools/search.js";
 
@@ -141,7 +140,11 @@ function makeShielded(openShield) {
   };
 }
 
-function remoteExecutor({ apiToken, identity, requestId, signal }, services) {
+function remoteExecutor(
+  execute,
+  { apiToken, identity, requestId, signal },
+  services,
+) {
   const { admission, audit, validator, executionProfile } = services;
 
   return async (code, toolSignal, shield) => {
@@ -221,7 +224,7 @@ function remoteExecutor({ apiToken, identity, requestId, signal }, services) {
 
 export function registerTools(
   mcp,
-  { shield, index, apiToken, remote, executionProfile, resultStore },
+  { shield, index, execute, apiToken, remote, executionProfile, resultStore },
 ) {
   const shielded = makeShielded(
     remote
@@ -232,7 +235,7 @@ export function registerTools(
       : () => shield && { shield, close: () => {} },
   );
   const runRemotely = remote
-    ? remoteExecutor({ apiToken, ...remote.context }, remote.services)
+    ? remoteExecutor(execute, { apiToken, ...remote.context }, remote.services)
     : undefined;
 
   mcp.registerTool(
@@ -314,6 +317,7 @@ const LIST_CACHE_HINT = { ttlMs: 3_600_000, cacheScope: "public" };
 export function createMcpServer({
   version,
   index,
+  execute,
   shield,
   apiToken,
   remote,
@@ -335,6 +339,7 @@ export function createMcpServer({
   registerTools(mcp, {
     shield,
     index,
+    execute,
     apiToken,
     remote,
     executionProfile,

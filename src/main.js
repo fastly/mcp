@@ -376,6 +376,7 @@ export async function main({
           createMcpServer({
             version: pkg.version,
             index: remoteIndex,
+            execute,
             apiToken: context.apiToken,
             remote: { context, services: remote },
           }),
@@ -398,6 +399,7 @@ export async function main({
     const local = {
       version: pkg.version,
       index,
+      execute,
       shield,
       apiToken: env.FASTLY_API_TOKEN,
       executionProfile: overrides.resolveExecutionProfile?.({}),
