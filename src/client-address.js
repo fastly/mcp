@@ -1,23 +1,11 @@
 import { BlockList, isIP } from "node:net";
+import { rawHeaderValues } from "./http-policy.js";
 
 const MAX_FORWARDED_BYTES = 1024;
 const MAX_FORWARDED_HOPS = 32;
 const MAPPED_IPV4 = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
 
 export class ForwardedChainError extends Error {}
-
-/**
- * Every value of one header, in order.
- * `req.headers` folds repeated fields into one comma-separated string, which
- * would hide a second credential or a spliced forwarding chain.
- */
-export function rawHeaderValues(rawHeaders, name) {
-  const values = [];
-  for (let i = 0; i + 1 < rawHeaders.length; i += 2) {
-    if (rawHeaders[i].toLowerCase() === name) values.push(rawHeaders[i + 1]);
-  }
-  return values;
-}
 
 /**
  * Canonical form of an IP literal, or null when the text is not one.
@@ -39,22 +27,6 @@ export function normalizeIp(text) {
     address: `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`,
     family: "ipv4",
   };
-}
-
-/**
- * Key under which a source is rate limited.
- * An IPv6 customer usually owns a whole /64, so limiting full addresses would
- * hand them 2^64 separate budgets.
- */
-export function rateLimitKey({ address, family }) {
-  if (family === "ipv4") return address;
-  const [head, tail] = address.split("::");
-  const groups = head ? head.split(":") : [];
-  if (tail !== undefined) {
-    const rest = tail ? tail.split(":") : [];
-    groups.push(...Array(8 - groups.length - rest.length).fill("0"), ...rest);
-  }
-  return `${groups.slice(0, 4).join(":")}::/64`;
 }
 
 export function parseTrustedProxies(entries = []) {

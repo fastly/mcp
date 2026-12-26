@@ -16,6 +16,18 @@ export function parseCsv(value) {
     .filter(Boolean);
 }
 
+/**
+ * Every value of one header, in order.
+ * `req.headers` joins repeated headers with commas, which would hide a second credential.
+ */
+export function rawHeaderValues(rawHeaders, name) {
+  const values = [];
+  for (let i = 0; i + 1 < rawHeaders.length; i += 2) {
+    if (rawHeaders[i].toLowerCase() === name) values.push(rawHeaders[i + 1]);
+  }
+  return values;
+}
+
 /** Response headers for a request from an allowed browser origin. */
 export function corsHeaders(origin) {
   return {

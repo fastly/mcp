@@ -39,6 +39,25 @@ export function toolLabel(tool) {
   return TOOLS.has(tool) ? tool : "other";
 }
 
+/** The fields of an `mcp_request` record, for a request that made it to MCP. */
+export function describeRequest(context, { status, outcome, started }) {
+  const { identity, trace } = context;
+  return {
+    requestId: context.requestId,
+    sourceIp: context.sourceIp,
+    tokenId: identity.tokenId,
+    customerId: identity.customerId ?? undefined,
+    era: trace.era,
+    method: methodLabel(trace.method),
+    tool: toolLabel(trace.tool),
+    validationCache: context.validationCache,
+    rateLimiting: context.rateLimiting,
+    status,
+    outcome,
+    durationMs: Math.round(performance.now() - started),
+  };
+}
+
 // Control characters and the Unicode line separators could start a new line
 // or hide text in a log viewer.
 function isLineSafe(codePoint) {

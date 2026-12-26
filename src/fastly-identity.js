@@ -1,5 +1,6 @@
 // Fastly-Key checks and identity lookups, shared by the Node remote server and the Fastly Compute build, so it only uses web APIs.
 
+import { rawHeaderValues } from "./http-policy.js";
 import { readBounded } from "./streams.js";
 
 const TOKEN_SELF_URL = "https://api.fastly.com/tokens/self";
@@ -12,8 +13,8 @@ const VISIBLE_ASCII = /^[\x21-\x7e]+$/;
 // A byte order mark stays in, so it fails to parse like any other stray character.
 const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
 
-/** How long each validator waits for one upstream request, body included. */
-export const VALIDATION_TIMEOUT_MS = 5000;
+/** How long to wait for one upstream request, body included. */
+const VALIDATION_TIMEOUT_MS = 5000;
 /** How long a successful validation may be reused, never past the token's expiry. */
 export const VALIDATION_CACHE_TTL_MS = 60_000;
 /** Domain separation for the keyed hash that names a cached validation. */
@@ -22,7 +23,7 @@ export const VALIDATION_CACHE_LABEL = "@fastly/mcp/validation-cache/v1";
 export const LOOKUP_REQUESTS = 2;
 
 /** Whether `value` looks like a Fastly token ID or customer ID. */
-export const isIdentifier = (value) =>
+const isIdentifier = (value) =>
   typeof value === "string" && IDENTIFIER.test(value);
 
 export const KEY_HINT =
@@ -42,8 +43,9 @@ export class RemoteAuthError extends Error {
   }
 }
 
-/** Returns the only Fastly-Key the request sent, given every value of that header, and throws a RemoteAuthError otherwise. */
-export function checkFastlyKey(values) {
+/** Returns the only Fastly-Key the request sent, and throws a RemoteAuthError otherwise. */
+export function readFastlyKey(rawHeaders) {
+  const values = rawHeaderValues(rawHeaders, "fastly-key");
   if (values.length > 1) {
     throw new RemoteAuthError(
       400,
@@ -103,6 +105,7 @@ async function fetchJson(fetchImpl, url, token) {
       method: "GET",
       headers: { "Fastly-Key": token, Accept: "application/json" },
       redirect: "manual",
+      signal: AbortSignal.timeout(VALIDATION_TIMEOUT_MS),
     });
   } catch {
     throw unavailable();
@@ -146,7 +149,6 @@ function expiredKey() {
 
 /**
  * Asks Fastly who `token` belongs to, as `{ tokenId, customerId, expiresAt }`.
- * Any deadline on the upstream requests goes in `fetchImpl`.
  * Nothing a caller sends can change their URLs.
  */
 export async function lookUpIdentity(fetchImpl, token, wallClock) {
@@ -181,4 +183,35 @@ export async function lookUpIdentity(fetchImpl, token, wallClock) {
     throw unavailable();
   }
   return identity;
+}
+
+/**
+ * Finds out who sent a request, as `{ apiToken, identity, cache }`, and throws a RemoteAuthError when that fails.
+ * Bad tokens count against `source`, so nobody can try them one after the other.
+ */
+export async function identifyCaller(
+  rawHeaders,
+  { validator, budgets, source, signal },
+) {
+  const apiToken = readFastlyKey(rawHeaders);
+  try {
+    const validation = await validator.validate(apiToken, {
+      signal,
+      admitMiss() {
+        const { ok, retryAfter } = budgets.admitValidation(source);
+        if (ok) return;
+        throw new RemoteAuthError(
+          429,
+          "validation_budget_exhausted",
+          "Too many token validations from this address. Try again later.",
+          { retryAfter },
+        );
+      },
+    });
+    return { apiToken, ...validation };
+  } catch (error) {
+    const badToken = ["key_rejected", "key_expired"].includes(error?.category);
+    if (badToken && !signal?.aborted) budgets.recordFailure(source);
+    throw error;
+  }
 }

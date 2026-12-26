@@ -53,6 +53,21 @@ export class TokenBucket {
   }
 }
 
+/**
+ * What to count requests under, for a client address.
+ * IPv6 customers usually get a whole range of addresses, so all of these count as one.
+ */
+export function rateLimitKey({ address }) {
+  if (!address?.includes(":")) return address;
+  const [head, tail] = address.split("::");
+  const groups = head ? head.split(":") : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(":") : [];
+    groups.push(...Array(8 - groups.length - rest.length).fill("0"), ...rest);
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+
 const SWEEP_STEP = 64;
 
 /**

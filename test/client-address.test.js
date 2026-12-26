@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { rateLimitKey } from "../src/budgets.js";
 import {
   ForwardedChainError,
   normalizeIp,
   parseTrustedProxies,
-  rateLimitKey,
   resolveClientAddress,
 } from "../src/client-address.js";
 

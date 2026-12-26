@@ -1,17 +1,10 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { rawHeaderValues } from "./client-address.js";
 import {
-  checkFastlyKey,
   lookUpIdentity,
   RemoteAuthError,
   VALIDATION_CACHE_LABEL,
   VALIDATION_CACHE_TTL_MS,
-  VALIDATION_TIMEOUT_MS,
 } from "./fastly-identity.js";
-
-export function readFastlyKey(rawHeaders) {
-  return checkFastlyKey(rawHeaderValues(rawHeaders, "fastly-key"));
-}
 
 function raceAbort(promise, signal) {
   if (!signal) return promise;
@@ -45,12 +38,6 @@ export function createTokenValidator({
   wallClock = () => Date.now(),
   limits = DEFAULT_VALIDATION_LIMITS,
 } = {}) {
-  // Each upstream request gets its own deadline, so a hanging API cannot hold a validation slot for long.
-  const timedFetch = (url, init) =>
-    fetchImpl(url, {
-      ...init,
-      signal: AbortSignal.timeout(VALIDATION_TIMEOUT_MS),
-    });
   const cacheKey = randomBytes(32);
   const cache = new Map();
   const inFlight = new Map();
@@ -141,7 +128,7 @@ export function createTokenValidator({
       const outcome = shared ? "coalesced" : "miss";
       if (!shared) {
         admitMiss?.();
-        shared = withSlot(() => lookUpIdentity(timedFetch, token, wallClock))
+        shared = withSlot(() => lookUpIdentity(fetchImpl, token, wallClock))
           .then((identity) => {
             remember(print, Object.freeze(identity));
             return identity;

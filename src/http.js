@@ -5,9 +5,10 @@ import { isIP } from "node:net";
 import { networkInterfaces, hostname as osHostname } from "node:os";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { methodLabel, toolLabel } from "./audit.js";
-import { rateLimitKey, resolveClientAddress } from "./client-address.js";
-import { RemoteAuthError } from "./fastly-identity.js";
+import { describeRequest } from "./audit.js";
+import { rateLimitKey } from "./budgets.js";
+import { resolveClientAddress } from "./client-address.js";
+import { identifyCaller, RemoteAuthError } from "./fastly-identity.js";
 import {
   authErrorHeaders,
   corsHeaders,
@@ -19,7 +20,6 @@ import {
   parseCsv,
   TOO_LARGE,
 } from "./http-policy.js";
-import { readFastlyKey } from "./remote-auth.js";
 import { requestContext } from "./request-context.js";
 
 export function isLoopbackHost(host) {
@@ -440,20 +440,11 @@ async function admitRemoteRequest(
   const signal = disconnectSignal(res);
   let context;
   try {
-    const apiToken = readFastlyKey(req.rawHeaders);
-    const { identity, cache } = await validator.validate(apiToken, {
+    const { apiToken, identity, cache } = await identifyCaller(req.rawHeaders, {
+      validator,
+      budgets,
+      source,
       signal,
-      admitMiss: () => {
-        const budget = budgets.admitValidation(source);
-        if (!budget.ok) {
-          throw new RemoteAuthError(
-            429,
-            "validation_budget_exhausted",
-            "Too many token validations from this address. Try again later.",
-            { retryAfter: budget.retryAfter },
-          );
-        }
-      },
     });
     context = Object.freeze({
       apiToken,
@@ -467,9 +458,6 @@ async function admitRemoteRequest(
   } catch (error) {
     if (signal.aborted) return undefined;
     if (!(error instanceof RemoteAuthError)) throw error;
-    if (error.category === "key_rejected" || error.category === "key_expired") {
-      budgets.recordFailure(source);
-    }
     refuse(
       error.status,
       error.category,
@@ -485,19 +473,11 @@ async function admitRemoteRequest(
   const record = (outcome) => {
     if (recorded) return;
     recorded = true;
-    audit.emit("mcp_request", {
-      requestId,
-      sourceIp,
-      tokenId: context.identity.tokenId,
-      customerId: context.identity.customerId ?? undefined,
-      era: context.trace.era,
-      method: methodLabel(context.trace.method),
-      tool: toolLabel(context.trace.tool),
-      validationCache: context.validationCache,
-      status: res.statusCode,
-      outcome,
-      durationMs: Math.round(performance.now() - started),
-    });
+    const status = res.statusCode;
+    audit.emit(
+      "mcp_request",
+      describeRequest(context, { status, outcome, started }),
+    );
   };
   res.on("finish", () => record("completed"));
   res.on("close", () => record("disconnected"));
