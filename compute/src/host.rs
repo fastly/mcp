@@ -4,10 +4,9 @@ use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::time::{Duration, Instant};
 
-use fastly::cache::core::{self as cache, CacheKey};
+use fastly::cache::simple::{self as cache, PurgeOptions};
 use fastly::erl::{CounterDuration, RateCounter};
 use fastly::handle::{BodyHandle, RequestHandle, ResponseHandle, StreamingBodyHandle};
-use fastly::http::purge::purge_surrogate_key;
 use fastly::http::{HeaderName, HeaderValue, StatusCode};
 use fastly::log::Endpoint;
 use fastly::{ConfigStore, SecretStore, config_store, secret_store};
@@ -208,34 +207,19 @@ fn count(counter: String, entry: String, seconds: u32, add: bool) -> Option<u32>
 }
 
 fn cache_get(key: String) -> Option<String> {
-    let found = cache::lookup(CacheKey::from(key)).execute().ok()??;
-    if !found.is_usable() {
-        return None;
-    }
     let mut text = String::new();
-    found.to_stream().ok()?.read_to_string(&mut text).ok()?;
+    cache::get(key).ok()??.read_to_string(&mut text).ok()?;
     Some(text)
 }
 
 // It doesn't matter if this fails, since the cache only saves some time.
 fn cache_put(key: String, value: String, seconds: f64) {
-    let entry = cache::insert(
-        CacheKey::from(key.clone()),
-        Duration::from_secs_f64(seconds),
-    )
-    // `cache_delete` needs this.
-    .surrogate_keys([key.as_str()])
-    .execute();
-    if let Ok(mut body) = entry
-        && body.write_all(value.as_bytes()).is_ok()
-    {
-        let _ = body.finish();
-    }
+    let _ = cache::get_or_set(key, value, Duration::from_secs_f64(seconds));
 }
 
-/// Deletes an entry from every location, and not only from this one.
+/// Deletes an entry from all Fastly locations.
 fn cache_delete(key: String) {
-    let _ = purge_surrogate_key(&key);
+    let _ = cache::purge_with_opts(key, PurgeOptions::global_scope());
 }
 
 fn log(endpoint: Option<String>, Text(line): Text) {
