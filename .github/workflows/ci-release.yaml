@@ -32,7 +32,7 @@ jobs:
     name: Compute package
     permissions:
       contents: read
-    uses: ./.github/workflows/compute.yml
+    uses: $/.github/workflows/compute.yml
 
   publish-npm:
     name: Publish to npmjs.org
