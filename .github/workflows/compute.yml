@@ -1,0 +1,68 @@
+name: Compute
+
+on:
+  push:
+    branches: [master, main, ng]
+  pull_request:
+    branches: [master, main, ng]
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and test the Compute package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+          no-cache: true
+
+      - name: Install Wasmtime and Viceroy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WASMTIME: wasmtime-v52.0.1-x86_64-linux
+          WASMTIME_SHA256: d9ba28a44c5eef07c6ca9290264433087895a601aef48ba7ea37d92922fdca9b
+          VICEROY: viceroy_v0.23.0_linux-amd64
+          VICEROY_SHA256: d2e3e304958c5157cc3a06cc16318ca6f263d0573f37de4ddf3955636d3f96b6
+        run: |
+          set -euo pipefail
+
+          mkdir "${RUNNER_TEMP}/tools"
+          cd "${RUNNER_TEMP}/tools"
+          gh release download v52.0.1 --repo bytecodealliance/wasmtime --pattern "${WASMTIME}.tar.xz"
+          gh release download v0.23.0 --repo fastly/Viceroy --pattern "${VICEROY}.tar.gz"
+          sha256sum --check --strict <<EOF_SUMS
+          ${WASMTIME_SHA256}  ${WASMTIME}.tar.xz
+          ${VICEROY_SHA256}  ${VICEROY}.tar.gz
+          EOF_SUMS
+          tar -xJf "${WASMTIME}.tar.xz"
+          tar -xzf "${VICEROY}.tar.gz"
+          echo "${PWD}/${WASMTIME}" >> "$GITHUB_PATH"
+          echo "${PWD}" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build:compute
+
+      - name: Run tests
+        run: bun test ./test/compute.test.js
+
+      - name: Keep the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compute-package
+          path: compute/pkg/fastly-mcp-compute.tar.gz
+          if-no-files-found: error
