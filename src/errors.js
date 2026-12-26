@@ -27,7 +27,7 @@ function dump(value) {
 }
 
 /** `value[key]`, or undefined when a getter or a proxy trap throws. */
-export function read(value, key) {
+function read(value, key) {
   if (value === null || value === undefined) return undefined;
   try {
     return value[key];
@@ -131,8 +131,66 @@ export function describeThrown(err) {
  * The source line a stack frame points at, for the `line` field of a snippet error.
  * Arguments are decrypted before the code runs, so the line can hold a secret the model only saw encrypted, and the cut keeps tokens whole.
  */
-export function snippetLine(source, { number, column }) {
+function snippetLine(source, { number, column }) {
   const line = source.split("\n")[number - 1];
   if (line === undefined) return undefined;
   return { number, column, source: truncateOutsideSecrets(line, 200, "…") };
+}
+
+/**
+ * Lets a snippet use `await` and `return`.
+ * This moves its code down by one line, which `describeSnippetError` takes into account.
+ */
+export const wrapSnippet = (code) => `(async () => {\n${code}\n})()`;
+
+/**
+ * Describes what a snippet threw, with line numbers that match the code its author wrote.
+ * Stack frames from the sandbox itself are left out.
+ */
+export function describeSnippetError(err, source) {
+  const out = describeThrown(err);
+  const stack = read(err, "stack");
+  if (typeof stack !== "string") return out;
+
+  const frameRe = /user-code:(\d+):(\d+)/;
+  const lines = stack.split("\n");
+  // QuickJS leaves out the message that V8 puts on the first line.
+  if (/^\s*at /.test(lines[0])) {
+    lines.unshift(`${firstString(read(err, "name")) ?? "Error"}: ${out.error}`);
+  }
+  const kept = [lines[0]];
+  let firstUserFrame = null;
+
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    const m = line.match(frameRe);
+    if (m) {
+      const rawLine = parseInt(m[1], 10);
+      const col = parseInt(m[2], 10);
+      const userLine = Math.max(1, rawLine - 1);
+      kept.push(line.replace(frameRe, `user-code:${userLine}:${col}`));
+      if (!firstUserFrame) firstUserFrame = { number: userLine, column: col };
+      continue;
+    }
+    if (
+      line.includes("/sandbox.js") ||
+      line.includes("sandbox-facade") ||
+      line.includes("evalmachine.<anonymous>") ||
+      line.includes("node:internal") ||
+      line.includes("node:vm") ||
+      line.includes("native:") ||
+      line.includes("(unknown)") ||
+      /bunx-\d+/.test(line)
+    ) {
+      continue;
+    }
+    kept.push(line);
+  }
+
+  if (kept.length > 1) out.stack = kept.join("\n");
+
+  const line = firstUserFrame && snippetLine(source, firstUserFrame);
+  if (line) out.line = line;
+
+  return out;
 }
