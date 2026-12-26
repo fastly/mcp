@@ -88,7 +88,7 @@ If you replace your Fastly token, ask the assistant to retrieve any values it pr
 
 ## Run your own server
 
-If you'd rather not manage a machine, follow the [Fastly Compute guide](https://github.com/fastly/mcp/tree/main/compute) instead.
+If you'd rather not manage a machine, follow the [Fastly Compute guide](https://github.com/fastly/mcp/tree/HEAD/compute) instead.
 It only takes two commands.
 
 The steps below use Linux, with either Docker Compose or systemd to keep the server running.

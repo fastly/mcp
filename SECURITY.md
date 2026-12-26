@@ -61,7 +61,7 @@ The startup audit record says which protections are active.
 
 ### On Fastly Compute
 
-With [Fastly Compute](https://github.com/fastly/mcp/tree/main/compute), snippets run in their own QuickJS runtime instead of a child process.
+With [Fastly Compute](https://github.com/fastly/mcp/tree/HEAD/compute), snippets run in their own QuickJS runtime instead of a child process.
 They can only exchange text with the server, and never see the caller's token.
 
 However, the snippet and the server are in the same WebAssembly instance, so a memory bug in QuickJS could expose the token.
