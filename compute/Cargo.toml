@@ -1,0 +1,21 @@
+[package]
+name = "fastly-mcp-compute"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "QuickJS host that runs the remote mode of the Fastly MCP server on Fastly Compute"
+
+[dependencies]
+aes-wasm = "0.2.1"
+fastly = "0.13.3"
+fastly-sys = "0.13.3"
+getrandom = "0.3"
+hmac-sha1-compact = "1.1"
+hmac-sha256 = "1.1"
+hmac-sha512 = "1.1"
+rquickjs = { version = "0.15.0", features = ["allocator"] }
+url = "2.5"
+
+[profile.release]
+lto = true
+codegen-units = 1

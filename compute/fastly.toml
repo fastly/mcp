@@ -1,0 +1,24 @@
+# https://www.fastly.com/documentation/reference/compute/fastly-toml/
+
+manifest_version = 3
+name = "fastly-mcp"
+description = "Remote Fastly MCP server"
+language = "other"
+service_id = ""
+
+[scripts]
+build = "bun build.js"
+
+[setup.backends.fastly_api]
+address = "api.fastly.com"
+port = 443
+
+[setup.backends.fastly_rt]
+address = "rt.fastly.com"
+port = 443
+
+[local_server.backends.fastly_api]
+url = "https://api.fastly.com"
+
+[local_server.backends.fastly_rt]
+url = "https://rt.fastly.com"
