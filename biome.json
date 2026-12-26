@@ -10,6 +10,8 @@
     "includes": [
       "src/**",
       "test/**",
+      "compute/js/**",
+      "compute/build.js",
       "scripts/package-plugin.js",
       "plugins/fastly-mcp/**/*.json",
       ".agents/plugins/marketplace.json"
