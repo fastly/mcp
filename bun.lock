@@ -7,7 +7,7 @@
       "dependencies": {
         "@modelcontextprotocol/node": "^2.1.2",
         "@modelcontextprotocol/server": "^2.5.0",
-        "fast-cipher": "0.3.2",
+        "fast-cipher": "0.3.3",
         "fastly": "17.1.0",
         "zod": "^4.6.7",
       },
@@ -85,7 +85,7 @@
 
     "eventsource-parser": ["eventsource-parser@3.1.1", "", {}, "sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ=="],
 
-    "fast-cipher": ["fast-cipher@0.3.2", "", {}, "sha512-jv8VDcLUuglbH8dtLFgbztu95phENTx3MSvnSzPVjTfqvY63y28fGr9K+08YlEhO/2yVlZeEcGPYLXsOxIqcxg=="],
+    "fast-cipher": ["fast-cipher@0.3.3", "", {}, "sha512-pNYuMV50lPt8x7qdY/u6FkaiCD43je6GK/8O5YNB8LcgpYAcwhOK6K7EGmtMH2ClfVFFv5z49L61qz4vt4cUYA=="],
 
     "fast-safe-stringify": ["fast-safe-stringify@2.1.1", "", {}, "sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA=="],
 

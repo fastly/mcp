@@ -47,7 +47,7 @@
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.5.0",
-    "fast-cipher": "0.3.2",
+    "fast-cipher": "0.3.3",
     "fastly": "17.1.0",
     "zod": "^4.6.7"
   },
