@@ -7,7 +7,7 @@
 - lint: `bun run lint`
 - format: `bun run format`
 - after every edit: `bun run lint && bun test`
-- Compute build: `bun run build:compute`, then `bun test ./test/compute.test.js` with Fastlike or Viceroy on `PATH`. The tests are skipped if nothing was built. Release CI attaches the package to the GitHub release.
+- Compute build: `bun run build:compute`, then `bun test ./test/compute.test.js` with Fastlike 0.5.11+ or Viceroy 0.23+ on `PATH`, or `COMPUTE_EMULATOR` set to one of them. The tests are skipped if nothing was built. Release CI attaches the package to the GitHub release.
 - debug: `bun run start`; `bun run start:node`; `bun run start:http` (`http://127.0.0.1:8231/mcp`); `bun run start:node --help`; `node --inspect=127.0.0.1:9229 src/index.js`; `node --inspect-brk=127.0.0.1:9229 src/index.js`. No checked-in launch config. Set `FASTLY_API_TOKEN` in the launch environment for live API calls; `search` and `inspect` need no token.
 
 ## Conventions

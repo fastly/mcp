@@ -75,10 +75,3 @@ This makes `compute/bin/main.wasm`, and the package in `compute/pkg/fastly-mcp-c
 
 To try it on your machine, with the real Fastly API, run `fastly compute serve` in this directory.
 The server is then at `http://127.0.0.1:7676/mcp`.
-
-The tests use a fake API and don't need a token.
-They run in [Fastlike](https://github.com/avidal/fastlike) 0.5.11 or [Viceroy](https://github.com/fastly/Viceroy) 0.23, or newer versions, and you can set `COMPUTE_EMULATOR` to choose one:
-
-```sh
-bun test ./test/compute.test.js
-```
