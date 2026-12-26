@@ -17,7 +17,7 @@ fastly compute deploy --package fastly-mcp-compute.tar.gz
 This creates a service, with the two backends it needs.
 Keep their names, `fastly_api` and `fastly_rt`.
 
-Then give people the `https://` address of the service, with `/mcp` at the end.
+Then give people the `https://` address of the service, with `/mcp` at the end, and [show them how to connect](../REMOTE-HTTP.md#connect-your-client).
 Don't use plain HTTP, since anyone on the way could read the tokens.
 
 To update the server, download the new package and add the ID of your service:
@@ -77,7 +77,7 @@ To try it on your machine, with the real Fastly API, run `fastly compute serve` 
 The server is then at `http://127.0.0.1:7676/mcp`.
 
 The tests use a fake API and don't need a token.
-They run in [Fastlike](https://github.com/avidal/fastlike) or [Viceroy](https://github.com/fastly/Viceroy) 0.23, and you can set `COMPUTE_EMULATOR` to choose one:
+They run in [Fastlike](https://github.com/avidal/fastlike) 0.5.11 or [Viceroy](https://github.com/fastly/Viceroy) 0.23, or newer versions, and you can set `COMPUTE_EMULATOR` to choose one:
 
 ```sh
 bun test ./test/compute.test.js
