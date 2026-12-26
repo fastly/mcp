@@ -33,14 +33,8 @@ export class MarkerError extends Error {
 
 /** The 16-byte key every replica derives from a given Fastly API token. */
 export function deriveRemoteKey(apiToken) {
-  return Buffer.from(
-    hkdfSync(
-      "sha256",
-      Buffer.from(apiToken, "utf8"),
-      Buffer.from(REMOTE_KEY_SALT, "utf8"),
-      Buffer.from(REMOTE_KEY_INFO, "utf8"),
-      16,
-    ),
+  return new Uint8Array(
+    hkdfSync("sha256", apiToken, REMOTE_KEY_SALT, REMOTE_KEY_INFO, 16),
   );
 }
 

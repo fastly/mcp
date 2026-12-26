@@ -43,12 +43,14 @@ describe("remote keys", () => {
     // as HKDF(SHA256, length=16, salt=b"@fastly/mcp/remote-secrets/v1",
     // info=b"fast-cipher/tokens").derive(b"synthetic-token-A").
     const key = deriveRemoteKey(TOKEN_A);
-    expect(key).toBeInstanceOf(Buffer);
-    expect(key.toString("hex")).toBe("c0aed68491879f45e3f56056c2d46cc2");
-    expect(deriveRemoteKey(TOKEN_A).equals(key)).toBe(true);
-    expect(deriveRemoteKey(TOKEN_B).equals(key)).toBe(false);
-    expect(deriveRemoteKey(`${TOKEN_A} `).equals(key)).toBe(false);
-    expect(deriveRemoteKey(TOKEN_A.toUpperCase()).equals(key)).toBe(false);
+    expect(key).toBeInstanceOf(Uint8Array);
+    expect(Buffer.from(key).toString("hex")).toBe(
+      "c0aed68491879f45e3f56056c2d46cc2",
+    );
+    expect(deriveRemoteKey(TOKEN_A)).toEqual(key);
+    expect(deriveRemoteKey(TOKEN_B)).not.toEqual(key);
+    expect(deriveRemoteKey(`${TOKEN_A} `)).not.toEqual(key);
+    expect(deriveRemoteKey(TOKEN_A.toUpperCase())).not.toEqual(key);
   });
 
   // Copies of the server must keep reading each other's wrappers; a deliberate change just updates this value.

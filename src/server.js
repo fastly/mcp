@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AdmissionError } from "./admission.js";
 import { INLINE_RESULT_BYTES } from "./limits.js";
 import { MarkerError, SecretShield, shieldJson, WITHHELD } from "./secrets.js";
+import { utf8Length } from "./text.js";
 import { execute } from "./tools/execute.js";
 import { inspect } from "./tools/inspect.js";
 import { search } from "./tools/search.js";
@@ -58,7 +59,7 @@ const INSPECT_INPUT_SCHEMA = z.object({
 
 function textResult(result, isError) {
   const text = JSON.stringify(result);
-  const bytes = Buffer.byteLength(text);
+  const bytes = utf8Length(text);
   if (bytes > INLINE_RESULT_BYTES) {
     const error = `Tool response is ${bytes} bytes, more than the ${INLINE_RESULT_BYTES}-byte inline limit. Ask for less data.`;
     return textResult(
