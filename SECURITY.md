@@ -59,6 +59,18 @@ It is still weaker against resource exhaustion, because ArrayBuffers and native 
 It also has no protection against a process that reads the server's memory after a sandbox escape.
 The startup audit record says which protections are active.
 
+### On Fastly Compute
+
+With [Fastly Compute](https://github.com/fastly/mcp/tree/main/compute), snippets run in their own QuickJS runtime instead of a child process.
+They can only exchange text with the server, and never see the caller's token.
+
+However, the snippet and the server are in the same WebAssembly instance, so a memory bug in QuickJS could expose the token.
+That would be the token of whoever sent the snippet, because every request gets a new instance.
+
+The host protections above don't apply there.
+Fastly limits memory and CPU time, and the service can only connect to the Fastly API.
+There are no limits per address unless your account has Edge Rate Limiting.
+
 ### Secret encryption
 
 In remote mode, the secret encryption key is derived from the caller's token with HKDF-SHA-256.

@@ -88,6 +88,9 @@ If you replace your Fastly token, ask the assistant to retrieve any values it pr
 
 ## Run your own server
 
+If you'd rather not manage a machine, follow the [Fastly Compute guide](https://github.com/fastly/mcp/tree/main/compute) instead.
+It only takes two commands.
+
 The steps below use Linux, with either Docker Compose or systemd to keep the server running.
 Remote mode also runs on other systems with Node.js 24.12.0 or newer, though some of the Linux protections will be unavailable.
 

@@ -241,6 +241,7 @@ Every flag described above shows up in `bunx -p @fastly/mcp fastly-mcp --help`.
 Use `--remote-http` when each caller should supply their own Fastly API token.
 
 The [remote HTTP deployment guide](REMOTE-HTTP.md) covers credentials, client configuration, HTTPS proxies, Docker, systemd, sizing, logging, and deployment tests.
+You can also [run it on Fastly Compute](https://github.com/fastly/mcp/tree/main/compute), without a machine to manage.
 
 ## Using the server well
 
