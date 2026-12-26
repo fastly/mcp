@@ -25,3 +25,9 @@ export const API_RESPONSE_BYTES = 4_000_000;
  * NGWAF rule envelopes reach nine levels; twelve leaves room for wrapping.
  */
 export const SANDBOX_MAX_DEPTH = 12;
+
+/** Everything one execution can send back, with room for a full result file. */
+export const OUTPUT_BYTES = 8_000_000;
+
+/** How long a snippet can run, including the time it spends waiting. */
+export const EXECUTION_TIMEOUT_MS = 30_000;
