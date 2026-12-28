@@ -275,6 +275,13 @@ function parseApiDoc(content, apiClass) {
   return methods;
 }
 
+// The SDK documents the wrong type for these.
+const CORRECTED_RETURN_TYPES = {
+  "DmRoutingConfigsApi.activateDmRoutingConfigDraft": "RoutingConfigResponse",
+  "DmRoutingConfigsApi.reactivateDmRoutingConfigVersion":
+    "RoutingConfigResponse",
+};
+
 export async function buildIndex(docsDir = DOCS_DIR) {
   const files = await readdir(docsDir);
   const apiFiles = files.filter(
@@ -327,6 +334,9 @@ export async function buildIndex(docsDir = DOCS_DIR) {
   );
   for (const method of index) {
     method.params = method.params.map((row) => describeField(row, models));
+    method.returnType =
+      CORRECTED_RETURN_TYPES[`${method.apiClass}.${method.method}`] ??
+      method.returnType;
     enrichMethod(method);
   }
 
