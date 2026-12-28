@@ -21,6 +21,9 @@ const REPLACED_SDK_CLASSES = [
   ...TIMESERIES_REPLACEMENTS,
 ];
 
+// The SDK drops fields from these responses, so we return them untouched.
+const RAW_RESPONSE_CLASSES = ["DmRoutingConfigsApi", "DomainOwnershipsApi"];
+
 const FASTLY_ORIGINS = new Set([
   "https://api.fastly.com",
   "https://rt.fastly.com",
@@ -43,6 +46,13 @@ const SDK_COLLISIONS = Object.keys({
   (name) => Object.hasOwn(Fastly, name) && !REPLACED_SDK_CLASSES.includes(name),
 );
 
+const rawClient = Object.create(Fastly.ApiClient.instance, {
+  deserialize: {
+    value: (response) =>
+      Fastly.ApiClient.instance.deserialize(response, Object),
+  },
+});
+
 const API_INSTANCES = new Map();
 for (const name of Object.keys(Fastly)) {
   if (!/Api$/.test(name)) continue;
@@ -51,7 +61,9 @@ for (const name of Object.keys(Fastly)) {
   if (typeof Ctor !== "function") continue;
   try {
     API_INSTANCES.set(name, {
-      instance: new Ctor(),
+      instance: new Ctor(
+        RAW_RESPONSE_CLASSES.includes(name) ? rawClient : undefined,
+      ),
       operations: operationsOf(Ctor),
     });
   } catch {
