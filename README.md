@@ -7,7 +7,7 @@ With a Fastly API token, an assistant can look up services, inspect domains and 
 This project is actively developed and has Tier 1 Fastly open-source support, as described in Fastly's [open-source documentation](https://www.fastly.com/documentation/developers/community/open-source/#understanding-topics-and-support-levels).
 Questions and feedback are welcome on the [Fastly developer tools community forum](https://community.fastly.com/c/developer-tools/25).
 
-## How it works
+## Tools
 
 Rather than exposing one MCP tool per API endpoint, the server keeps the tool list small with three tools that cover the entire bundled Fastly API surface:
 
