@@ -7,6 +7,10 @@ import {
 import { enrichMethod } from "./method-entry.js";
 import { ngwafMethods } from "./ngwaf.js";
 import {
+  REPLACED_SDK_CLASSES as OBJECT_STORAGE_REPLACEMENTS,
+  objectStorageMethods,
+} from "./object-storage.js";
+import {
   observabilityTimeseriesMethods,
   REPLACED_SDK_CLASSES as TIMESERIES_REPLACEMENTS,
 } from "./observability-timeseries.js";
@@ -14,6 +18,7 @@ import {
 export const REPLACED_SDK_CLASSES = [
   ...LOG_EXPLORER_REPLACEMENTS,
   ...TIMESERIES_REPLACEMENTS,
+  ...OBJECT_STORAGE_REPLACEMENTS,
 ];
 
 export function ownedMethods() {
@@ -22,6 +27,7 @@ export function ownedMethods() {
     ...logExplorerMethods(),
     ...observabilityTimeseriesMethods(),
     ...compressionAdvisorMethods(),
+    ...objectStorageMethods(),
   ];
 }
 

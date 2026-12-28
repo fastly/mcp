@@ -11,6 +11,10 @@ import {
 import { operationsOf, remoteDenial } from "./method-policy.js";
 import { NGWAF_API_CLASSES } from "./ngwaf.js";
 import {
+  OBJECT_STORAGE_KEY_CLASSES,
+  REPLACED_SDK_CLASSES as OBJECT_STORAGE_REPLACEMENTS,
+} from "./object-storage.js";
+import {
   OBSERVABILITY_TIMESERIES_API_CLASSES,
   REPLACED_SDK_CLASSES as TIMESERIES_REPLACEMENTS,
 } from "./observability-timeseries.js";
@@ -19,6 +23,7 @@ import { serializeResult } from "./serializer.js";
 const REPLACED_SDK_CLASSES = [
   ...LOG_EXPLORER_REPLACEMENTS,
   ...TIMESERIES_REPLACEMENTS,
+  ...OBJECT_STORAGE_REPLACEMENTS,
 ];
 
 // The SDK drops fields from these responses, so we return them untouched.
@@ -36,6 +41,7 @@ const OWNED_API_CLASSES = {
   ...NGWAF_API_CLASSES,
   ...LOG_EXPLORER_API_CLASSES,
   ...OBSERVABILITY_TIMESERIES_API_CLASSES,
+  ...OBJECT_STORAGE_KEY_CLASSES,
 };
 
 // Classes that a new version of the SDK added, while this server already has its own.

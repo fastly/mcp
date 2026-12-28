@@ -25,6 +25,7 @@ const SUGGESTED_CATEGORIES = [
   "header",
   "request_settings",
   "response_object",
+  "object_storage",
 ];
 
 function tokenize(query) {
