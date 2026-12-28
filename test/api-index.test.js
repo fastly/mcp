@@ -602,6 +602,15 @@ describe("Compression advisor discovery", () => {
   });
 });
 
+test("search finds the Object Storage methods by the names people use", () => {
+  for (const [query, expected] of [
+    ["fos", "ObjectStorageAccessKeysApi.listAccessKeys"],
+  ]) {
+    const { matches } = search(index, query);
+    expect(matches.map((m) => `${m.apiClass}.${m.method}`)).toContain(expected);
+  }
+});
+
 test("activating a routing config is documented as returning the config", () => {
   for (const method of [
     "activateDmRoutingConfigDraft",
