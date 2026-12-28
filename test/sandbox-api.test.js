@@ -2158,3 +2158,18 @@ return { ...paging, byIp };`;
     expect(new Set(ranges).size).toBe(1);
   }, 15000);
 });
+
+test("routing configs and domain ownerships come back whole", async () => {
+  const config = { id: "C1", name: "my-config", links: { paths: "/p" } };
+  const ownerships = { data: [{ id: "x" }] };
+  nextResponse = ({ url }) =>
+    json(url.endsWith("/activate") ? config : ownerships);
+  const out = await runSandbox(
+    `return [
+      await dmRoutingConfigsApi.activateDmRoutingConfigDraft({ config_id: 'C1' }),
+      await domainOwnershipsApi.listDomainOwnerships(),
+    ];`,
+    { fastlyApiToken: "good-token" },
+  );
+  expect(out.result).toEqual([config, ownerships]);
+}, 15000);
