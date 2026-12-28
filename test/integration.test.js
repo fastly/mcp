@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { INLINE_RESULT_BYTES } from "../src/limits.js";
+import { main } from "../src/main.js";
 import { GITHUB_PAT, tempDir, tokenAtPreviewCut } from "./helpers.js";
 
 const SERVER_PATH = join(import.meta.dir, "../src/index.js");
@@ -460,4 +461,15 @@ describe("MCP integration with encryption (CLI flags)", () => {
     expect(text).not.toContain(GITHUB_PAT);
     expect(text).toContain("{ENCRYPTED:");
   }, 15000);
+});
+
+test("half of an Object Storage key is a startup error", async () => {
+  for (const env of [
+    { FASTLY_OBJECT_STORAGE_ACCESS_KEY: "AKID" },
+    { FASTLY_OBJECT_STORAGE_SECRET_KEY: "secret" },
+  ]) {
+    await expect(main({ argv: ["bun", "fastly-mcp"], env })).rejects.toThrow(
+      "Set both, or neither.",
+    );
+  }
 });

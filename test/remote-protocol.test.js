@@ -139,7 +139,11 @@ describe("local HTTP mode keeps using the process credential, explicitly", () =>
     server = await spawnRemoteServer({
       local: true,
       mockFastlyUrl: mock.url,
-      env: { FASTLY_API_TOKEN: "synthetic-local-process-token" },
+      env: {
+        FASTLY_API_TOKEN: "synthetic-local-process-token",
+        FASTLY_OBJECT_STORAGE_ACCESS_KEY: "AKID",
+        FASTLY_OBJECT_STORAGE_SECRET_KEY: "synthetic-secret",
+      },
     });
   }, 30000);
 
@@ -156,6 +160,18 @@ describe("local HTTP mode keeps using the process credential, explicitly", () =>
     expect(mock.calls.map((call) => call.key)).toEqual([
       "synthetic-local-process-token",
     ]);
+  }, 30000);
+
+  test("buckets use the Object Storage key instead", async () => {
+    const result = await callTool(server.url, undefined, "execute", {
+      code: "return await objectStorageApi.listBuckets({ region: 'us-east-1' });",
+    });
+    expect(result.parsed.result).toEqual({ data: [] });
+    expect(mock.calls.at(-1)).toEqual({
+      path: "/",
+      key: undefined,
+      authorization: expect.stringContaining("Credential=AKID/"),
+    });
   }, 30000);
 
   test("local mode keeps fetch, putPackage discovery and needs no key for search", async () => {

@@ -70,7 +70,8 @@ export const UPSTREAM_SECRET = "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij";
 export async function startMockFastly() {
   const calls = [];
   const server = await startLocalServer((req, res) => {
-    calls.push({ path: req.url, key: req.headers["fastly-key"] });
+    const { authorization, "fastly-key": key } = req.headers;
+    calls.push({ path: req.url, key, authorization });
     if (req.url.includes("hang")) return;
     if (req.url.includes("redirect")) {
       res.writeHead(302, {
