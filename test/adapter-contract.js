@@ -20,6 +20,7 @@ const WRONG = {
   Number: ["7", 1.5],
   Boolean: ["false", 0],
   Object: [[], "x", 7],
+  Array: [{}, "x", 7],
 };
 
 const EXPECTED = {
@@ -27,6 +28,7 @@ const EXPECTED = {
   Number: "an integer",
   Boolean: "a boolean",
   Object: "an object",
+  Array: "an array",
 };
 
 /**
@@ -95,8 +97,10 @@ export function describeAdapterContract({
     });
 
     test("returns fresh objects on every call", () => {
-      ownedMethods()[0].params[0].name = "changed";
-      expect(ownedMethods()[0].params[0].name).toBe(firstParam);
+      const param = () =>
+        ownedMethods().find(({ params }) => params.length > 0).params[0];
+      param().name = "changed";
+      expect(param().name).toBe(firstParam);
     });
 
     test("lists the expected paths and options", () => {
