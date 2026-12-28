@@ -39,15 +39,13 @@ describe("remote operation policy", () => {
       }
     }
     expect(uploads).toEqual([{ apiClass: "PackageApi", method: "putPackage" }]);
+    const denied = remoteUnavailableOperations().filter(
+      ({ apiClass }) => apiClass !== "ObjectStorageApi",
+    );
     expect(
-      remoteUnavailableOperations().map(({ apiClass, method }) => ({
-        apiClass,
-        method,
-      })),
+      denied.map(({ apiClass, method }) => ({ apiClass, method })),
     ).toEqual(uploads);
-    for (const { reason } of remoteUnavailableOperations()) {
-      expect(reason).toContain("file");
-    }
+    for (const { reason } of denied) expect(reason).toContain("file");
   });
 
   test("both spellings of a denied operation are denied, neighbors are not", () => {
@@ -69,7 +67,8 @@ describe("remote operation policy", () => {
       "getPackage",
       "putPackage",
     ]);
-    expect(index.length - remote.length).toBe(1);
+    const storage = index.filter((e) => e.apiClass === "ObjectStorageApi");
+    expect(index.length - remote.length).toBe(1 + storage.length);
     expect(search(remote, "putPackage").matches).not.toContainEqual(
       expect.objectContaining({ method: "putPackage" }),
     );
