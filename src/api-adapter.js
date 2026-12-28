@@ -62,7 +62,8 @@ export function readOptions(method, options = {}, params) {
     }
     values[name] = value;
   }
-  for (const { name, required } of params) {
+  for (const { name, required, mayBeEmpty } of params) {
+    if (mayBeEmpty && values[name] === "") continue;
     if (required) requireValue(name, values[name]);
   }
   return values;
@@ -204,17 +205,18 @@ async function request(apiClient, operation, options) {
       delete rest[name];
     }
   }
+  const sendsBody = httpMethod === "POST";
   const response = await apiClient.callApi(
     httpPath,
     httpMethod,
     pathParams,
     {},
-    { ...fixedQuery, ...query(rest) },
+    sendsBody ? {} : { ...fixedQuery, ...query(rest) },
     {},
     {},
-    null,
+    sendsBody ? rest : null,
     ["token"],
-    [],
+    sendsBody ? ["application/json"] : [],
     ["application/json"],
     Object,
     BASE_PATH,
@@ -257,7 +259,14 @@ export function operationTable(operations) {
 /** Projects an operation table onto the shape the indexer produces. The copies matter, since enriching the index must not reach back into what the adapters check against. */
 export function describeOperations(operations) {
   return Object.values(operations).map(
-    ({ apiClass, method, description, params, ...route }) => ({
+    ({
+      apiClass,
+      method,
+      description,
+      params,
+      returnType = "Object",
+      ...route
+    }) => ({
       apiClass,
       method,
       ...httpRoute(route),
@@ -274,7 +283,7 @@ export function describeOperations(operations) {
         }),
       ),
       constraints: [],
-      returnType: "Object",
+      returnType,
     }),
   );
 }
