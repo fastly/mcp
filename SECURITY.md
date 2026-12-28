@@ -24,7 +24,7 @@ Encryption of tool output does not hide the token from that operator.
 ## Remote service (`--remote-http`)
 
 Remote mode accepts a different Fastly API token on every request and runs code for many callers on one replica.
-See the [remote HTTP deployment guide](REMOTE-HTTP.md) for host requirements, setup and deployment tests.
+See the [remote HTTP deployment guide](docs/remote-http.md) for host requirements, setup and deployment tests.
 Even with the Linux extras, none of the defenses below turns the VM context into a containment boundary.
 
 ### Execution isolation

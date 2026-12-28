@@ -89,6 +89,6 @@ describe("update-docs.sh", () => {
     expect(out.stderr).toContain("exact version");
     expect(out.stderr).toContain(`^${PINNED}`);
     expect(out.gitArgs).toBeUndefined();
-    expect(existsSync(join(repo, "docs"))).toBe(false);
+    expect(existsSync(join(repo, "sdk-docs"))).toBe(false);
   });
 });

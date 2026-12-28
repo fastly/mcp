@@ -28,8 +28,9 @@ WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile --production
 COPY src ./src
+COPY sdk-docs ./sdk-docs
 COPY docs ./docs
-COPY README.md REMOTE-HTTP.md SECURITY.md LICENSE ./
+COPY README.md SECURITY.md LICENSE ./
 
 # The root filesystem is read-only at run time, so Bun must not cache transpiled files.
 ENV BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \

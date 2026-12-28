@@ -22,9 +22,9 @@
   },
   "files": [
     "src/",
+    "sdk-docs/",
     "docs/",
     "README.md",
-    "REMOTE-HTTP.md",
     "SECURITY.md",
     "LICENSE"
   ],

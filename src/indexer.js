@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { enrichMethod } from "./method-entry.js";
 
-const DOCS_DIR = join(import.meta.dirname ?? import.meta.dir, "../docs");
+const DOCS_DIR = join(import.meta.dirname ?? import.meta.dir, "../sdk-docs");
 
 function collectKnownParams(text, paramNames) {
   const found = [];

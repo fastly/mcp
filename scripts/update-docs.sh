@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Pull the API docs of the pinned fastly SDK from fastly/fastly-js into docs/.
+# Pull the API docs of the pinned fastly SDK from fastly/fastly-js into sdk-docs/.
 # Usage: ./scripts/update-docs.sh [branch or tag]
 #
 # Without an argument, the ref is release/v<version> for the exact fastly
@@ -10,7 +10,7 @@ set -euo pipefail
 
 REPO="https://github.com/fastly/fastly-js.git"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="$ROOT/docs"
+DEST="$ROOT/sdk-docs"
 
 if [ $# -gt 0 ]; then
   BRANCH="$1"

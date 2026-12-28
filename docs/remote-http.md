@@ -96,7 +96,7 @@ Remote mode also runs on other systems with Node.js 24.12.0 or newer, though som
 
 Only let trusted users share a server.
 Give people who do not trust one another separate, isolated installations.
-Read the [security guide](SECURITY.md#execution-trust-boundary) before giving anyone access.
+Read the [security guide](../SECURITY.md#execution-trust-boundary) before giving anyone access.
 
 ### 1. Prepare the machine
 
@@ -143,7 +143,7 @@ Both keep port 8231 private to the machine.
 
 #### With Docker Compose
 
-Open [compose.yaml](compose.yaml) and change these two settings:
+Open [compose.yaml](../compose.yaml) and change these two settings:
 
 - `--http-allow-host`: replace `mcp.example.com` with your domain name, without `https://` or `/mcp`.
 - `--http-trusted-proxy`: replace the example address range with the address your web server connects from. Docker may use a different address here from `127.0.0.1`.
@@ -169,7 +169,7 @@ Create a dedicated user and copy the files:
 ```sh
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin fastly-mcp
 sudo mkdir -p /opt/fastly-mcp
-sudo rsync -a --chown=root:root src docs package.json bun.lock bunfig.toml README.md REMOTE-HTTP.md SECURITY.md LICENSE /opt/fastly-mcp/
+sudo rsync -a --chown=root:root src sdk-docs docs package.json bun.lock bunfig.toml README.md SECURITY.md LICENSE /opt/fastly-mcp/
 (cd /opt/fastly-mcp && sudo bun install --frozen-lockfile --production)
 sudo chmod -R go-w /opt/fastly-mcp
 sudo install -m 0644 deploy/fastly-mcp.service /etc/systemd/system/

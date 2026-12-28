@@ -119,7 +119,7 @@ HTTP transport (only used when --transport http is set):
                             hosts from local interface addresses. Requires
                             an auth token unless --remote-http is set.
 
-Remote service (see REMOTE-HTTP.md before exposing it):
+Remote service (see docs/remote-http.md before exposing it):
   --remote-http             Serve many users over HTTP. Each request must
                             carry its caller's Fastly API token in a
                             Fastly-Key header; FASTLY_API_TOKEN is ignored.
@@ -154,7 +154,7 @@ Environment:
   FASTLY_MCP_HTTP_AUTH_TOKEN   Same as --http-auth-token. Preferred over
                                the CLI form.
 
-See the README for client configuration examples and details on the
+See README.md and docs/ for client configuration examples and details on the
 search, inspect, and execute tools.
 `);
 }

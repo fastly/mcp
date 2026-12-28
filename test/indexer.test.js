@@ -6,7 +6,7 @@ import { buildIndex } from "../src/indexer.js";
 import { buildUsage } from "../src/method-entry.js";
 import { tempDir } from "./helpers.js";
 
-const DOCS_DIR = join(import.meta.dir, "../docs");
+const DOCS_DIR = join(import.meta.dir, "../sdk-docs");
 
 describe("buildIndex – parse correctness", () => {
   let index;

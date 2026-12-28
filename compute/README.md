@@ -17,7 +17,7 @@ fastly compute deploy --package fastly-mcp-compute.tar.gz
 This creates a service, with the two backends it needs.
 Keep their names, `fastly_api` and `fastly_rt`.
 
-Then give people the `https://` address of the service, with `/mcp` at the end, and [show them how to connect](../REMOTE-HTTP.md#connect-your-client).
+Then give people the `https://` address of the service, with `/mcp` at the end, and [show them how to connect](../docs/remote-http.md#connect-your-client).
 Don't use plain HTTP, since anyone on the way could read the tokens.
 
 To update the server, download the new package and add the ID of your service:

@@ -2,7 +2,7 @@
 #
 # The listener speaks cleartext HTTP, so put an HTTPS reverse proxy in front and keep port 8231 off the public network.
 # Do not add Fastly credentials, cloud credentials or volumes to this service.
-# kernel.yama.ptrace_scope is shared with the host, so set it there, not here (see REMOTE-HTTP.md).
+# kernel.yama.ptrace_scope is shared with the host, so set it there, not here (see docs/remote-http.md).
 services:
   fastly-mcp:
     build: .
