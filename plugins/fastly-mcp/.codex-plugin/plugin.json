@@ -3,7 +3,11 @@
   "mcpServers": {
     "fastly-js": {
       "command": "bunx",
-      "env_vars": ["FASTLY_API_TOKEN"]
+      "env_vars": [
+        "FASTLY_API_TOKEN",
+        "FASTLY_OBJECT_STORAGE_ACCESS_KEY",
+        "FASTLY_OBJECT_STORAGE_SECRET_KEY"
+      ]
     }
   }
 }
