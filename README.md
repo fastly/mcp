@@ -2,7 +2,7 @@
 
 An MCP server that connects AI assistants (such as Claude Desktop, Claude Code, Codex, Gemini CLI, Opencode, Qwen Code, Cline, and Swival) to the Fastly API.
 
-With a Fastly API token, an assistant can look up services, inspect domains and TLS settings, check traffic and usage, manage dictionaries and ACLs, purge content, and make configuration changes when you ask it to.
+With a Fastly API token, the MCP server can look up services, inspect TLS settings, check traffic and usage, manage domains, dictionaries, and ACLs, purge content, and make configuration changes when you ask it to.
 
 This project is actively developed and has Tier 1 Fastly open-source support, as described in Fastly's [open-source documentation](https://www.fastly.com/documentation/developers/community/open-source/#understanding-topics-and-support-levels).
 Questions and feedback are welcome on the [Fastly developer tools community forum](https://community.fastly.com/c/developer-tools/25).

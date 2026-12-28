@@ -69,6 +69,17 @@ The server adds a read-only time series method over two kinds of data:
 Request log series need the Log Explorer & Insights product enabled.
 They come from the same sampled data, so they are estimates rather than totals.
 
+## Domains and routing
+
+The MCP server can:
+
+- List, add, update, and delete domains, and link them to a service.
+- Check if a domain name is available, and suggest others.
+- Send requests to different services depending on their path and headers, with routing configs.
+
+These changes take effect without activating a new service version.
+Deleting a domain or activating a routing config affects live traffic right away, so ask to see what will change first.
+
 ## Large results
 
 A result is returned in full whenever it fits in one response, no matter how many records it holds: a list of several hundred users comes back complete.
