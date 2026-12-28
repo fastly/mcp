@@ -13,6 +13,7 @@ import { NGWAF_API_CLASSES } from "./ngwaf.js";
 import {
   OBJECT_STORAGE_KEY_CLASSES,
   REPLACED_SDK_CLASSES as OBJECT_STORAGE_REPLACEMENTS,
+  ObjectStorageApi,
 } from "./object-storage.js";
 import {
   OBSERVABILITY_TIMESERIES_API_CLASSES,
@@ -34,8 +35,10 @@ const FASTLY_ORIGINS = new Set([
   "https://rt.fastly.com",
 ]);
 
-// These run a whole analysis with the other classes, instead of sending one request.
-const SYNTHETIC_API_CLASSES = { ...COMPRESSION_ADVISOR_API_CLASSES };
+const PER_EXECUTION_API_CLASSES = {
+  ...COMPRESSION_ADVISOR_API_CLASSES,
+  ObjectStorageApi,
+};
 
 const OWNED_API_CLASSES = {
   ...NGWAF_API_CLASSES,
@@ -47,7 +50,7 @@ const OWNED_API_CLASSES = {
 // Classes that a new version of the SDK added, while this server already has its own.
 const SDK_COLLISIONS = Object.keys({
   ...OWNED_API_CLASSES,
-  ...SYNTHETIC_API_CLASSES,
+  ...PER_EXECUTION_API_CLASSES,
 }).filter(
   (name) => Object.hasOwn(Fastly, name) && !REPLACED_SDK_CLASSES.includes(name),
 );
@@ -85,7 +88,7 @@ for (const [name, Ctor] of Object.entries(OWNED_API_CLASSES)) {
 
 export const API_CLASSES = [
   ...API_INSTANCES.keys(),
-  ...Object.keys(SYNTHETIC_API_CLASSES),
+  ...Object.keys(PER_EXECUTION_API_CLASSES),
 ];
 
 /** Fails when the installed SDK and this server both implement a class. */
@@ -131,11 +134,16 @@ function configureClient({ token, remote }) {
  *
  * The SDK has a single client, so this can only serve one token at a time.
  */
-export function createFastlyBridge({ token, remote, deadlineAt }) {
+export function createFastlyBridge({
+  token,
+  objectStorageKey,
+  remote,
+  deadlineAt,
+}) {
   configureClient({ token, remote });
 
   const apiInstances = new Map(API_INSTANCES);
-  for (const [name, Ctor] of Object.entries(SYNTHETIC_API_CLASSES)) {
+  for (const [name, Ctor] of Object.entries(PER_EXECUTION_API_CLASSES)) {
     apiInstances.set(name, {
       instance: new Ctor({
         call: (apiClass, method, options) =>
@@ -147,6 +155,7 @@ export function createFastlyBridge({ token, remote, deadlineAt }) {
             throw Object.assign(new Error(failure.error), failure);
           }),
         deadline: deadlineAt,
+        objectStorageKey,
       }),
       operations: operationsOf(Ctor),
     });
@@ -185,7 +194,7 @@ export function createFastlyBridge({ token, remote, deadlineAt }) {
         ? { error: responseTooLarge(apiClass, method) }
         : describeThrown(err);
     const hint = authHint(failure.status);
-    if (hint) failure.hint = hint;
+    if (hint) failure.hint ??= hint;
     return failure;
   }
 

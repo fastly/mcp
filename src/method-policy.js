@@ -1,3 +1,5 @@
+import { ObjectStorageApi } from "./object-storage.js";
+
 /**
  * Operations a remote server refuses, with the reason shown to the model.
  *
@@ -11,6 +13,12 @@ const REMOTE_UNAVAILABLE = {
     putPackage:
       "Uploading a Compute package needs a file, and a remote server has no access to files on your machine. Deploy packages with the Fastly CLI instead.",
   },
+  ObjectStorageApi: Object.fromEntries(
+    [...operationsOf(ObjectStorageApi)].map((method) => [
+      method,
+      "Buckets and objects need an Object Storage key, and a remote server only takes Fastly API tokens. Use an S3 client, or run this server locally.",
+    ]),
+  ),
 };
 
 const HTTP_INFO_SUFFIX = "WithHttpInfo";
