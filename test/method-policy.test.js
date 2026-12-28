@@ -69,6 +69,9 @@ describe("remote operation policy", () => {
     ]);
     const storage = index.filter((e) => e.apiClass === "ObjectStorageApi");
     expect(index.length - remote.length).toBe(1 + storage.length);
+    expect(inspect(remote, "listBuckets", { remote: true }).error).toContain(
+      "a remote server only takes Fastly API tokens",
+    );
     expect(search(remote, "putPackage").matches).not.toContainEqual(
       expect.objectContaining({ method: "putPackage" }),
     );

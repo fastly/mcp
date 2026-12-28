@@ -2159,6 +2159,15 @@ return { ...paging, byIp };`;
   }, 15000);
 });
 
+test("a refused Object Storage key isn't blamed on the Fastly API token", async () => {
+  nextResponse = { status: 403, contentType: "application/xml", body: "" };
+  const { hint } = await runSandbox(
+    "return await objectStorageApi.listBuckets({ region: 'us-east-1', access_key: 'a', secret_key: 'b' });",
+    { fastlyApiToken: "good-token" },
+  );
+  expect(hint).toContain("Check the Object Storage access key");
+}, 15000);
+
 test("routing configs and domain ownerships come back whole", async () => {
   const config = { id: "C1", name: "my-config", links: { paths: "/p" } };
   const ownerships = { data: [{ id: "x" }] };

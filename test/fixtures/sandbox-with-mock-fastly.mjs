@@ -21,4 +21,13 @@ https.request = (options, callback) =>
     callback,
   );
 
+const realFetch = globalThis.fetch;
+globalThis.fetch = (url, options) => {
+  const { host, pathname, search } = new URL(url);
+  return realFetch(new URL(pathname + search, target), {
+    ...options,
+    headers: { ...options.headers, "x-original-host": host },
+  });
+};
+
 await import("../../src/sandbox.js");

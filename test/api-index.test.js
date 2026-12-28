@@ -605,6 +605,8 @@ describe("Compression advisor discovery", () => {
 test("search finds the Object Storage methods by the names people use", () => {
   for (const [query, expected] of [
     ["fos", "ObjectStorageAccessKeysApi.listAccessKeys"],
+    ["fos bucket", "ObjectStorageApi.listBuckets"],
+    ["upload object", "ObjectStorageApi.putObject"],
   ]) {
     const { matches } = search(index, query);
     expect(matches.map((m) => `${m.apiClass}.${m.method}`)).toContain(expected);
