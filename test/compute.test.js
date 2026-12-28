@@ -506,6 +506,20 @@ describe.skipIf(!emulator || !existsSync(WASM))(
         expect(upload.line.number).toBe(2);
       });
 
+      test("creates Object Storage keys, but refuses buckets", async () => {
+        await execute(
+          "return await objectStorageAccessKeysApi.createAccessKey({ description: 'x', permission: 'read-only-admin' });",
+        );
+        expect(api.calls.at(-1)).toMatchObject({
+          method: "POST",
+          body: '{"description":"x","permission":"read-only-admin"}',
+        });
+        const { error } = await execute(
+          "return await objectStorageApi.listBuckets({ region: 'us-east-1' });",
+        );
+        expect(error).toContain("is unavailable here");
+      });
+
       test("gives every snippet a clean sandbox", async () => {
         const code = `const seen = [typeof host, typeof hooks, typeof classOf, typeof process, typeof require, typeof std, typeof os, typeof leak, typeof [].leak];
           globalThis.leak = Array.prototype.leak = 1;
