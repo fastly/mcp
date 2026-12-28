@@ -80,6 +80,25 @@ The MCP server can:
 These changes take effect without activating a new service version.
 Deleting a domain or activating a routing config affects live traffic right away, so ask to see what will change first.
 
+## Object Storage
+
+To work with buckets and files, first [add an Object Storage key](clients.md#object-storage-keys).
+The MCP server can then:
+
+- List, create, and delete buckets.
+- List, inspect, and delete files.
+- Read and upload text files, up to a few megabytes.
+
+For binary files, larger files, or bulk copies, use an S3 client such as the AWS CLI.
+
+> List the buckets in eu-west-1, and tell me how much space the logs/ folder of each one takes. Do not make changes.
+
+> Upload this page as index.html in the bucket my-site, and purge it from the service that serves it.
+
+Uploading a file replaces the one that has the same name, and there is no undo.
+
+Buckets and files are not available from a [remote server](remote-http.md).
+
 ## Large results
 
 A result is returned in full whenever it fits in one response, no matter how many records it holds: a list of several hundred users comes back complete.

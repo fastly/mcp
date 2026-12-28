@@ -53,6 +53,31 @@ If you already export `FASTLY_API_TOKEN` in the shell that starts your MCP clien
 
 Keeping the token in the client configuration is often simpler for desktop apps, while shell environment variables are often cleaner for terminal tools.
 
+## Object Storage keys
+
+You only need this to manage your Fastly Object Storage buckets with the MCP server.
+
+Create an access key in the Fastly control panel.
+The access it needs depends on what you want to do:
+
+- List buckets: read-only access to all buckets.
+- Read files: read-only access, to all buckets or only some of them.
+- Upload and delete files: read and write access, to all buckets or only some of them.
+- Create and delete buckets: read and write access to all buckets.
+
+Then add it next to your API token:
+
+```json
+"env": {
+  "FASTLY_API_TOKEN": "your-token-here",
+  "FASTLY_OBJECT_STORAGE_ACCESS_KEY": "your-access-key",
+  "FASTLY_OBJECT_STORAGE_SECRET_KEY": "your-secret-key"
+}
+```
+
+The MCP server can also create a key for you with your API token.
+Its secret will then be visible in the conversation, even with [secret encryption](secret-encryption.md) turned on.
+
 ## Client instructions
 
 Jump to your client:

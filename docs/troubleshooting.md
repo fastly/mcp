@@ -24,6 +24,8 @@ The hint on a 401 or 403 distinguishes the three cases that need different fixes
 
 These fields are also available inside `execute`, so a snippet can catch a failure and read `e.status` or `e.body` itself.
 
+If only Object Storage buckets and files fail, check your [Object Storage key](clients.md#object-storage-keys) instead of the API token.
+
 ## Cannot find a method
 
 If the assistant cannot find the right method, ask it to use broader search terms such as `service`, `domain`, `backend`, `purge`, `tls`, `logging`, `dictionary`, `acl`, `vcl`, `stats`, or a fragment of the HTTP path from Fastly's API docs.

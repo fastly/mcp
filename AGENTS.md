@@ -18,7 +18,7 @@
 - Register owned APIs in both `src/api-index.js` and `src/fastly-bridge.js`, declare intentional SDK replacements, and use a single options object for arguments. Reuse `test/adapter-contract.js` for HTTP-backed adapters so discovery metadata matches callable behavior.
 - `compute/` runs the code in `src/` with QuickJS on Fastly Compute, and `compute/build.js` lists what it replaces. Shared code can only use web APIs and what is in `compute/js/shims`, and must not use clocks, random numbers or the environment while loading. Keep the checks in `compute/js/http.js` in the same order as `admitRemoteRequest` in `src/http.js`. Emulators don't catch everything, so try important changes on a real service.
 - Keep the wire shapes: `search` and `inspect` return `{ ok, ... }`; `execute` returns `result` or `error`; the server serializes these as MCP text and sets `isError`. Fastly methods called inside snippets return their values directly.
-- Read local `FASTLY_API_TOKEN` through the injected environment in `src/main.js` and pass it explicitly. Remote mode uses the caller’s `Fastly-Key` instead, and execution children must not inherit the parent environment.
+- Read local `FASTLY_API_TOKEN` and the `FASTLY_OBJECT_STORAGE_*` key through the injected environment in `src/main.js` and pass them explicitly. Remote mode uses the caller’s `Fastly-Key` instead, and execution children must not inherit the parent environment.
 - For stable plugin updates, sync `plugins/fastly-mcp/plugin.json`, its `mcp.json` npm pin, and its README with the package version. Run `bun run package:plugin` separately; npm release CI doesn’t build the plugin ZIP.
 
 ## Commit & Pull Request Guidelines

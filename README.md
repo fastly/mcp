@@ -3,6 +3,7 @@
 An MCP server that connects AI assistants (such as Claude Desktop, Claude Code, Codex, Gemini CLI, Opencode, Qwen Code, Cline, and Swival) to the Fastly API.
 
 With a Fastly API token, the MCP server can look up services, inspect TLS settings, check traffic and usage, manage domains, dictionaries, and ACLs, purge content, and make configuration changes when you ask it to.
+If you give it an [Object Storage key](https://github.com/fastly/mcp/blob/HEAD/docs/clients.md#object-storage-keys), it can also manage your buckets and files.
 
 This project is actively developed and has Tier 1 Fastly open-source support, as described in Fastly's [open-source documentation](https://www.fastly.com/documentation/developers/community/open-source/#understanding-topics-and-support-levels).
 Questions and feedback are welcome on the [Fastly developer tools community forum](https://community.fastly.com/c/developer-tools/25).
@@ -48,7 +49,7 @@ Browse the full documentation in [docs/](https://github.com/fastly/mcp/tree/HEAD
 | Guide                                                                                  | What it covers                                                                               |
 | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [Client setup](https://github.com/fastly/mcp/blob/HEAD/docs/clients.md)                | Runtime options, API tokens, and per-client configuration                                    |
-| [Using the server](https://github.com/fastly/mcp/blob/HEAD/docs/usage.md)              | Safe workflows, example prompts, NGWAF/Log Explorer/Observability helpers, and large results |
+| [Using the server](https://github.com/fastly/mcp/blob/HEAD/docs/usage.md)              | Safe workflows, example prompts, NGWAF, insights, domains, Object Storage, and large results |
 | [Secret encryption](https://github.com/fastly/mcp/blob/HEAD/docs/secret-encryption.md) | Encrypting recognized tokens in tool output with `--encrypt-secrets`                         |
 | [Local HTTP transport](https://github.com/fastly/mcp/blob/HEAD/docs/http.md)           | Running over `--transport http`, Bearer auth, and CLI flags                                  |
 | [Remote HTTP service](https://github.com/fastly/mcp/blob/HEAD/docs/remote-http.md)     | Multi-user `--remote-http` deployment with Docker, systemd, and nginx                        |

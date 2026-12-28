@@ -43,7 +43,7 @@ Children run under the Node permission model: read access to the installation on
 However, Node itself says this model does not contain malicious code that already has host capabilities.
 `--allow-net` grants the whole network, not a list of hosts.
 
-Executed code has no `fetch`, the Fastly client only talks to `api.fastly.com` and `rt.fastly.com` without following redirects, and file upload operations are refused.
+Executed code has no `fetch`, the Fastly client only talks to `api.fastly.com` and `rt.fastly.com` without following redirects, and file uploads and Object Storage buckets are refused.
 Cloud metadata endpoints must be blocked outside the process, for the service user and for the container's forwarding path.
 The URL restrictions above only cover the supported interface, not code that escaped it.
 
