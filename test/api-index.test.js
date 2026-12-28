@@ -601,3 +601,12 @@ describe("Compression advisor discovery", () => {
     }
   });
 });
+
+test("activating a routing config is documented as returning the config", () => {
+  for (const method of [
+    "activateDmRoutingConfigDraft",
+    "reactivateDmRoutingConfigVersion",
+  ]) {
+    expect(inspect(index, method).returnType).toBe("RoutingConfigResponse");
+  }
+});
