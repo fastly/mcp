@@ -57,14 +57,21 @@ const OUT_OF_MEMORY = /out of memory|allocation failed|cannot allocate/i;
 /**
  * Runs a snippet in a fresh child process.
  *
- * The token and the policy come from the caller; nothing here reads the
- * environment, and nothing in `code` can change either of them.
- * A failed result carries an `outcome` label for the audit log, not for the
- * model.
+ * The credentials and the policy only come from the caller, and `code` can't change them.
+ *
+ * A failed result carries an `outcome` label for the audit log, not for the model.
  */
 export async function execute(
   code,
-  { apiToken, remote = false, signal, profile, resultStore, shield } = {},
+  {
+    apiToken,
+    objectStorageKey,
+    remote = false,
+    signal,
+    profile,
+    resultStore,
+    shield,
+  } = {},
 ) {
   if (typeof code !== "string" || !code.trim()) {
     return { error: "code must be a non-empty string" };
@@ -213,6 +220,7 @@ export async function execute(
       JSON.stringify({
         code,
         fastlyApiToken: apiToken,
+        objectStorageKey,
         policy: {
           remote,
           resultBytes,

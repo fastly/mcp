@@ -16,7 +16,9 @@ import {
 import { FACADE_SOURCE, REMOTE_FETCH_MESSAGE } from "./sandbox-facade.js";
 import { serializeResult } from "./serializer.js";
 
-const { code, fastlyApiToken, policy } = JSON.parse(await text(process.stdin));
+const { code, fastlyApiToken, objectStorageKey, policy } = JSON.parse(
+  await text(process.stdin),
+);
 
 // Extra time past the parent's deadline, in case the parent is no longer there to kill us.
 const CHILD_GRACE_MS = 5_000;
@@ -46,6 +48,7 @@ if (Number.isFinite(policy?.deadlineAt)) {
 
 const callFastly = createFastlyBridge({
   token: fastlyApiToken,
+  objectStorageKey,
   remote,
   deadlineAt: policy?.deadlineAt,
 });

@@ -224,7 +224,16 @@ function remoteExecutor(
 
 export function registerTools(
   mcp,
-  { shield, index, execute, apiToken, remote, executionProfile, resultStore },
+  {
+    shield,
+    index,
+    execute,
+    apiToken,
+    objectStorageKey,
+    remote,
+    executionProfile,
+    resultStore,
+  },
 ) {
   const shielded = makeShielded(
     remote
@@ -274,6 +283,7 @@ export function registerTools(
         ? await runRemotely(code, extra?.mcpReq?.signal, shield)
         : await execute(code, {
             apiToken,
+            objectStorageKey,
             signal: extra?.mcpReq?.signal,
             profile: executionProfile,
             resultStore,
@@ -320,6 +330,7 @@ export function createMcpServer({
   execute,
   shield,
   apiToken,
+  objectStorageKey,
   remote,
   executionProfile,
   resultStore,
@@ -341,6 +352,7 @@ export function createMcpServer({
     index,
     execute,
     apiToken,
+    objectStorageKey,
     remote,
     executionProfile,
     // Remote callers can't read our files.

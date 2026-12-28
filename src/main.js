@@ -143,6 +143,10 @@ Remote service (see docs/remote-http.md before exposing it):
 
 Environment:
   FASTLY_API_TOKEN             Fastly API token used for authenticated calls.
+  FASTLY_OBJECT_STORAGE_ACCESS_KEY
+  FASTLY_OBJECT_STORAGE_SECRET_KEY
+                               Object Storage key used for buckets and
+                               objects. Ignored in remote mode.
   FASTLY_MCP_ENCRYPT_SECRETS   Set to "true" or "1" to enable encryption
                                without passing --encrypt-secrets.
   FASTLY_MCP_ENCRYPT_KEY       Same as --encrypt-key.
@@ -394,6 +398,14 @@ export async function main({
       );
     }
 
+    const access_key = env.FASTLY_OBJECT_STORAGE_ACCESS_KEY;
+    const secret_key = env.FASTLY_OBJECT_STORAGE_SECRET_KEY;
+    if (Boolean(access_key) !== Boolean(secret_key)) {
+      throw new Error(
+        "FASTLY_OBJECT_STORAGE_ACCESS_KEY and FASTLY_OBJECT_STORAGE_SECRET_KEY go together. Set both, or neither.",
+      );
+    }
+
     getExecutionRuntime();
     // The process token is read once, here, and handed down explicitly.
     const local = {
@@ -402,6 +414,7 @@ export async function main({
       execute,
       shield,
       apiToken: env.FASTLY_API_TOKEN,
+      objectStorageKey: access_key ? { access_key, secret_key } : undefined,
       executionProfile: overrides.resolveExecutionProfile?.({}),
       resultStore: resolveResultStore({ env, dir: cliArgs.resultDir }),
     };
