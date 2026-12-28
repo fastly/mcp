@@ -17,9 +17,10 @@ Create a [Fastly API token](https://www.fastly.com/documentation/reference/api/a
 A read-only token is a good starting point for investigation and reporting.
 
 Configure `FASTLY_API_TOKEN` in your client's local credential settings or in the environment that starts the client.
-For Codex, the included overlay declares this variable so Codex can forward it to the server.
+To work with Object Storage buckets, also set `FASTLY_OBJECT_STORAGE_ACCESS_KEY` and `FASTLY_OBJECT_STORAGE_SECRET_KEY`.
+Codex passes these three variables to the server.
 The plugin does not contain a token or run a credential prompt.
-Keep your token out of chat, the plugin files, and version control.
+Keep your token and keys out of chat, the plugin files, and version control.
 
 Install this directory in a client that supports local Agent Plugins and stdio MCP servers.
 For Codex, the repository includes an opt-in `fastly-local` marketplace at `.agents/plugins/marketplace.json`.
@@ -33,7 +34,7 @@ codex plugin add fastly-mcp@fastly-local
 ```
 
 Restart Codex from an environment where `FASTLY_API_TOKEN` is set.
-The local installation and credential forwarding were verified with Codex 0.159.2.
+The local installation and credential forwarding were verified with Codex 0.179.0.
 
 The server starts with stdio transport and secret encryption enabled.
 Recognized secrets in tool output are replaced with encrypted values that the server can reuse in later calls.

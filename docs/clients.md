@@ -103,6 +103,7 @@ codex plugin add fastly-mcp@fastly-local
 The `add` command installs and enables the plugin.
 
 Set `FASTLY_API_TOKEN` in the environment that starts Codex, then restart Codex so the local server receives it.
+The two variables of an [Object Storage key](#object-storage-keys) can be set the same way.
 
 The plugin runs over stdio with secret encryption enabled; it does not require OAuth or a hosted MCP endpoint.
 
